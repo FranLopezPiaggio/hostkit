@@ -9,6 +9,14 @@ export async function readJson(request: Request): Promise<unknown> {
   }
 }
 
+export function parseId(value: string): number {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ValidationError("Identificador inválido");
+  }
+  return id;
+}
+
 export function apiError(error: unknown): Response {
   if (error instanceof ZodError) {
     return Response.json(

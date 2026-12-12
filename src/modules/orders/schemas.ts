@@ -1,8 +1,7 @@
 import { z } from "zod";
 
 export const createOrderSchema = z
-  .object({
-    propertySlug: z.string().trim().min(1),
+  .object({    propertySlug: z.string().trim().min(1),
     idempotencyKey: z.string().uuid(),
     items: z
       .array(
@@ -23,3 +22,7 @@ export const createOrderSchema = z
   );
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+
+export const relinkOrderSchema = z.object({
+  stayId: z.string().uuid(),
+});
