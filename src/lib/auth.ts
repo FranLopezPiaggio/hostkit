@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
+import { UnauthorizedError } from "./errors";
 
 export const SESSION_COOKIE = "hostkit_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
@@ -8,13 +9,6 @@ export type AdminSession = {
   userId: string;
   email: string;
 };
-
-export class UnauthorizedError extends Error {
-  constructor() {
-    super("Unauthorized");
-    this.name = "UnauthorizedError";
-  }
-}
 
 function secretKey(): Uint8Array {
   const secret = process.env.SESSION_SECRET;
