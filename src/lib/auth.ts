@@ -3,7 +3,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getDb, lazyDb } from "@/db";
+import { lazyDb } from "@/db";
 import * as schema from "@/db/schema";
 import { UnauthorizedError } from "./errors";
 
