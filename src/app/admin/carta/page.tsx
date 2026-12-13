@@ -11,7 +11,7 @@ import { formatARS } from "@/lib/money";
 import { getCatalog } from "../data";
 
 export const metadata: Metadata = {
-  title: "Carta · StayLedger",
+  title: "Carta · hostkit",
 };
 
 function CatalogSkeleton() {

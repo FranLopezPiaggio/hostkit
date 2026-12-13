@@ -9,7 +9,7 @@ import { auditAction } from "@/app/admin/actions";
 import { getAuditProducts } from "../data";
 
 export const metadata: Metadata = {
-  title: "Auditoría de stock · StayLedger",
+  title: "Auditoría de stock · hostkit",
 };
 
 function AuditSkeleton() {

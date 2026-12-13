@@ -28,7 +28,7 @@ const sourceCode = Source_Code_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "StayLedger",
+  title: "hostkit",
   description:
     "Guía de la casa y cava privada para una estadía sin fricciones.",
 };

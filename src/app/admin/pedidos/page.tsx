@@ -10,7 +10,7 @@ import { formatARS } from "@/lib/money";
 import { getDashboard, getRelinkStays, listOrders } from "../data";
 
 export const metadata: Metadata = {
-  title: "Pedidos · StayLedger",
+  title: "Pedidos · hostkit",
 };
 
 function OrdersSkeleton() {

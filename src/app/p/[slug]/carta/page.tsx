@@ -10,7 +10,7 @@ import { listProducts } from "@/modules/catalog/products";
 import { getPropertyGuide } from "../data";
 
 export const metadata: Metadata = {
-  title: "Carta de vinos · StayLedger",
+  title: "Carta de vinos · hostkit",
   description:
     "Elegí tu botella y sumala a la cuenta de tu estadía, sin login ni pagos.",
 };

@@ -7,7 +7,7 @@ import { getDashboard, listOrders } from "./data";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Estadías y Consumos · StayLedger",
+  title: "Estadías y Consumos · hostkit",
 };
 
 function formatRange(checkin: string, checkout: string): string {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LoginForm } from "@/components/admin/login-form";
 
 export const metadata: Metadata = {
-  title: "Ingresar · StayLedger",
+  title: "Ingresar · hostkit",
 };
 
 export default function LoginPage() {
@@ -11,7 +11,7 @@ export default function LoginPage() {
     <main className="flex min-h-dvh items-center justify-center bg-surface px-5 py-16">
       <div className="w-full max-w-sm rounded-lg border border-outline-variant bg-surface-card p-6">
         <p className="font-mono text-label-md uppercase tracking-[0.2em] text-on-surface-variant">
-          StayLedger
+          hostkit
         </p>
         <h1 className="mt-1 font-display text-headline-lg font-semibold text-on-surface">
           Panel de la dueña

@@ -20,7 +20,7 @@ import { WifiCard } from "@/components/property/wifi-card";
 import { getPropertyGuide } from "./data";
 
 export const metadata: Metadata = {
-  title: "Guía de la casa · StayLedger",
+  title: "Guía de la casa · hostkit",
   description:
     "Guía de la propiedad por QR: servicios, comodities, reglas y acceso a la cava sin login.",
 };

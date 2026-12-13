@@ -1,4 +1,4 @@
-# StayLedger (hostkit)
+# hostkit (hostkit)
 
 Web app para una casa de alquiler temporal: guía pública por QR, cava privada con
 pedidos sin login y panel privado para la dueña (estadías, consumos, stock y

@@ -182,7 +182,7 @@ export async function seedData(tx: Db): Promise<void> {
 
   if (existing) return;
 
-  const email = process.env.ADMIN_EMAIL ?? "duena@stayledger.local";
+  const email = process.env.ADMIN_EMAIL ?? "duena@hostkit.local";
   const password = process.env.ADMIN_PASSWORD ?? "cambiame";
 
   const [admin] = await tx
