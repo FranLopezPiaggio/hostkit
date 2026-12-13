@@ -1,7 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "./index";
 import * as schema from "./schema";
-import { hashPassword } from "../lib/password";
 
 const SLUG = "casa-los-aromos";
 const TIMEZONE = "America/Argentina/Buenos_Aires";
@@ -183,14 +182,14 @@ export async function seedData(tx: Db): Promise<void> {
   if (existing) return;
 
   const email = process.env.ADMIN_EMAIL ?? "duena@hostkit.local";
-  const password = process.env.ADMIN_PASSWORD ?? "cambiame";
 
   const [admin] = await tx
     .insert(schema.users)
     .values({
       email,
       name: "Anfitriona",
-      passwordHash: await hashPassword(password),
+      role: "admin",
+      emailVerified: true,
     })
     .onConflictDoNothing({ target: schema.users.email })
     .returning({ id: schema.users.id });

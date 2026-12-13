@@ -22,6 +22,20 @@
       "when": 1797131230020,
       "tag": "0002_parched_microchip",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797131486553,
+      "tag": "0003_glamorous_young_avengers",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797131506814,
+      "tag": "0004_whole_terror",
+      "breakpoints": true
     }
   ]
 }

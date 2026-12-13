@@ -1,18 +1,14 @@
 "use server";
 
-import { eq, inArray } from "drizzle-orm";
+import { APIError } from "better-auth/api";
+import { headers } from "next/headers";
+import { inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb, withTransaction } from "@/db";
-import { products, users } from "@/db/schema";
+import { products } from "@/db/schema";
+import { auth, requireAdmin } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
-import {
-  clearSessionCookie,
-  createSessionToken,
-  getSession,
-  setSessionCookie,
-} from "@/lib/auth";
-import { verifyPassword } from "@/lib/password";
 import { createProduct, updateProduct } from "@/modules/catalog/products";
 import { applyAudit } from "@/modules/inventory/audit";
 import { addRestock } from "@/modules/inventory/movements";
@@ -25,9 +21,7 @@ export type ActionState = {
 } | null;
 
 async function assertAdmin() {
-  const session = await getSession();
-  if (!session) redirect("/admin/login");
-  return session;
+  return requireAdmin();
 }
 
 function text(formData: FormData, key: string): string {
@@ -45,25 +39,19 @@ export async function loginAction(
     return { error: "Completá email y contraseña" };
   }
 
-  const [user] = await getDb()
-    .select()
-    .from(users)
-    .where(eq(users.email, email))
-    .limit(1);
-
-  if (!user || !(await verifyPassword(password, user.passwordHash))) {
-    return { error: "Credenciales inválidas" };
+  try {
+    await auth.api.signInEmail({ body: { email, password } });
+  } catch (error) {
+    if (error instanceof APIError) return { error: "Credenciales inválidas" };
+    console.error(error);
+    return { error: "No se pudo iniciar sesión" };
   }
-
-  await setSessionCookie(
-    await createSessionToken({ userId: user.id, email: user.email }),
-  );
 
   redirect("/admin");
 }
 
 export async function logoutAction(): Promise<void> {
-  await clearSessionCookie();
+  await auth.api.signOut({ headers: await headers() });
   redirect("/admin/login");
 }
 

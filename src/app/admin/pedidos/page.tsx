@@ -8,6 +8,7 @@ import {
 } from "@/app/admin/actions";
 import { formatARS } from "@/lib/money";
 import { getDashboard, getRelinkStays, listOrders } from "../data";
+import { requireAdminPage } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Pedidos · hostkit",
@@ -27,6 +28,8 @@ function formatDate(date: Date): string {
 }
 
 async function Orders() {
+  await requireAdminPage();
+
   const data = await getDashboard();
   const [pending, paid] = await Promise.all([
     listOrders("PENDING_PAYMENT"),

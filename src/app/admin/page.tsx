@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { CalendarDays, Inbox, TriangleAlert } from "lucide-react";
 import { getDashboard, listOrders } from "./data";
 import Link from "next/link";
+import { requireAdminPage } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Estadías y Consumos · hostkit",
@@ -28,6 +29,8 @@ function AdminSkeleton() {
 }
 
 async function Dashboard() {
+  await requireAdminPage();
+
   const data = await getDashboard();
 
   if (!data) {

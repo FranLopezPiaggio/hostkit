@@ -9,6 +9,7 @@ import {
 } from "@/app/admin/actions";
 import { formatARS } from "@/lib/money";
 import { getCatalog } from "../data";
+import { requireAdminPage } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Carta · hostkit",
@@ -22,6 +23,8 @@ const inputClassName =
   "rounded-md border border-outline bg-surface px-3 py-2 text-body-md text-on-surface focus:border-primary focus:outline-none";
 
 async function Catalog() {
+  await requireAdminPage();
+
   const products = await getCatalog();
 
   return (

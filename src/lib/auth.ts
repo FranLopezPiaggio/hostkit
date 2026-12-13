@@ -1,42 +1,64 @@
-import { cookies } from "next/headers";
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { nextCookies } from "better-auth/next-js";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getDb, lazyDb } from "@/db";
+import * as schema from "@/db/schema";
 import { UnauthorizedError } from "./errors";
-import {
-  SESSION_COOKIE,
-  createSessionToken,
-  verifySessionToken,
-  type AdminSession,
-} from "./session";
 
-export {
-  SESSION_COOKIE,
-  createSessionToken,
-  verifySessionToken,
-  type AdminSession,
+export const auth = betterAuth({
+  database: drizzleAdapter(lazyDb, {
+    provider: "pg",
+    schema: {
+      user: schema.users,
+      session: schema.session,
+      account: schema.account,
+      verification: schema.verification,
+    },
+  }),
+  emailAndPassword: {
+    enabled: true,
+  },
+  advanced: {
+    database: {
+      generateId: false,
+    },
+  },
+  user: {
+    additionalFields: {
+      role: {
+        type: ["user", "admin"],
+        required: false,
+        defaultValue: "user",
+        input: false,
+      },
+    },
+  },
+  plugins: [nextCookies()],
+});
+
+export type AdminSession = {
+  userId: string;
+  email: string;
 };
 
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
-
-export async function getSession(): Promise<AdminSession | null> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  return token ? verifySessionToken(token) : null;
+export async function getAdminSession(): Promise<
+  { userId: string; email: string } | null
+> {
+  const result = await auth.api.getSession({ headers: await headers() });
+  if (!result || result.user.role !== "admin") return null;
+  return { userId: result.user.id, email: result.user.email };
 }
 
 export async function requireAdmin(): Promise<AdminSession> {
-  const session = await getSession();
+  const session = await getAdminSession();
   if (!session) throw new UnauthorizedError();
   return session;
 }
 
-export async function setSessionCookie(token: string): Promise<void> {
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: SESSION_TTL_SECONDS,
-  });
-}
-
-export async function clearSessionCookie(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE);
+export async function requireAdminPage(): Promise<AdminSession> {
+  const session = await getAdminSession();
+  if (!session) redirect("/admin/login");
+  return session;
 }

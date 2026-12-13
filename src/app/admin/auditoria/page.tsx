@@ -7,6 +7,7 @@ import {
 } from "@/components/admin/audit-form";
 import { auditAction } from "@/app/admin/actions";
 import { getAuditProducts } from "../data";
+import { requireAdminPage } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Auditoría de stock · hostkit",
@@ -17,6 +18,8 @@ function AuditSkeleton() {
 }
 
 async function Audit() {
+  await requireAdminPage();
+
   const products = await getAuditProducts();
 
   const auditProducts: AuditProduct[] = products.map((product) => ({

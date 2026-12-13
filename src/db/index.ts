@@ -19,6 +19,11 @@ export function getDb(): Db {
   return httpClient;
 }
 
+export const lazyDb: Db = new Proxy({} as Db, {
+  get: (_target, property: string | symbol) =>
+    Reflect.get(getDb() as object, property),
+});
+
 export async function withTransaction<T>(
   run: (tx: Db) => Promise<T>,
 ): Promise<T> {
