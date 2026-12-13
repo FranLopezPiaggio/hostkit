@@ -11,11 +11,12 @@ import {
   Clock,
   Flame,
   Sparkles,
+  Trophy,
   Waves,
   Wine,
   type LucideIcon,
 } from "lucide-react";
-import { HeroFlight } from "@/components/property/hero-flight";
+import { HeroVideo } from "@/components/property/hero-video";
 import { WifiCard } from "@/components/property/wifi-card";
 import { getPropertyGuide } from "./data";
 
@@ -31,6 +32,7 @@ const amenityIcons: Record<string, LucideIcon> = {
   kitchen: ChefHat,
   bed: BedDouble,
   ac_unit: AirVent,
+  tennis: Trophy,
 };
 
 function SectionTitle({
@@ -71,17 +73,18 @@ async function Guide({ params }: { params: Promise<{ slug: string }> }) {
   if (!guide) notFound();
 
   const { property, amenities } = guide;
-  const heroImage = property.images[0] ?? "/images/hero.avif";
+  const heroPoster = property.images[0] ?? "/images/lalupita/galeria-atardecer.jpg";
   const gallery = property.images.slice(1, 7);
   const wineHref = `/p/${property.slug}/carta`;
 
   return (
     <main className="bg-surface">
-      <HeroFlight
-        slug={property.slug}
+      <HeroVideo
         name={property.name}
         address={property.address}
-        image={heroImage}
+        addressUrl={property.addressUrl}
+        video={property.videoUrl}
+        poster={heroPoster}
       />
 
       <div
