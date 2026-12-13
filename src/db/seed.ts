@@ -1,99 +1,14 @@
 import { eq } from "drizzle-orm";
+import { hashPassword } from "better-auth/crypto";
 import type { Db } from "./index";
 import * as schema from "./schema";
+import { laLupita } from "@/data/properties/lalupita";
 
-const SLUG = "casa-los-aromos";
-const TIMEZONE = "America/Argentina/Buenos_Aires";
-
-function isoDate(offsetDays: number): string {
+function isoDate(offsetDays: number, timeZone: string): string {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() + offsetDays);
-  return new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE }).format(date);
+  return new Intl.DateTimeFormat("en-CA", { timeZone }).format(date);
 }
-
-const WINES = [
-  {
-    sku: "rutini-malbec",
-    name: "Rutini Colección Malbec",
-    origin: "Valle de Uco · Malbec",
-    description:
-      "Fruta roja madura, notas de cacao y roble sutil. Ideal para la parrilla.",
-    priceCents: 2_850_000,
-    stock: 6,
-  },
-  {
-    sku: "luigi-bosca-chardonnay",
-    name: "Luigi Bosca Chardonnay",
-    origin: "Luján de Cuyo · Blanco",
-    description:
-      "Fresco, cítrico y equilibrado, con final cremoso para la tarde en la pileta.",
-    priceCents: 1_830_000,
-    stock: 4,
-  },
-  {
-    sku: "barda-pinot-noir",
-    name: "Barda Pinot Noir",
-    origin: "Patagonia · Pinot Noir",
-    description:
-      "Elegante, liviano y mineral, con aromas a cereza fresca y tierra húmeda.",
-    priceCents: 3_200_000,
-    stock: 3,
-  },
-  {
-    sku: "el-enemigo-cabernet-franc",
-    name: "El Enemigo Cabernet Franc",
-    origin: "Gualtallary · Cabernet Franc",
-    description:
-      "Especiado y profundo, con dejos de pimienta negra y frutos del bosque.",
-    priceCents: 2_640_000,
-    stock: 0,
-  },
-  {
-    sku: "cruzat-brut-nature",
-    name: "Cruzat Cuvée Brut Nature",
-    origin: "Mendoza · Espumante",
-    description:
-      "Burbuja fina, pan tostado y manzana verde. Seco y muy refrescante.",
-    priceCents: 2_190_000,
-    stock: 2,
-  },
-];
-
-const AMENITIES = [
-  {
-    label: "Pileta climatizada",
-    description: "Solárium con reposeras y toallones listos",
-    icon: "pool",
-  },
-  {
-    label: "Parrilla y galería",
-    description: "Leña y carbón de cortesía en el baulero",
-    icon: "outdoor_grill",
-  },
-  {
-    label: "Cocina equipada",
-    description: "Cafetera Nespresso, copas de cristal y vajilla completa",
-    icon: "kitchen",
-  },
-  {
-    label: "Ropa blanca",
-    description: "Sábanas de algodón peinado y juegos extra de toallas",
-    icon: "bed",
-  },
-  {
-    label: "Aire acondicionado",
-    description: "Equipos frío/calor independientes en living y cuartos",
-    icon: "ac_unit",
-  },
-];
-
-const RULES = [
-  "Bajá la música después de las 23:00 hs para cuidar el descanso del barrio.",
-  "No se fuma adentro de la casa; en la galería y el jardín hay ceniceros.",
-  "La pileta no tiene cerco perimetral: si vienen con chicos, tenelos a la vista.",
-  "Si querés invitar a alguien a comer un asado, avisanos antes por WhatsApp.",
-  "Al hacer el checkout, dejá las llaves sobre la mesa del living y cerrá el portón.",
-];
 
 async function insertSampleOrders(
   tx: Db,
@@ -102,7 +17,7 @@ async function insertSampleOrders(
   adminId: string,
   productIds: Record<string, string>,
 ): Promise<void> {
-  const wines = WINES.slice(0, 3);
+  const wines = laLupita.wines.slice(0, 3);
 
   const [activeOrder] = await tx
     .insert(schema.orders)
@@ -176,18 +91,19 @@ export async function seedData(tx: Db): Promise<void> {
   const [existing] = await tx
     .select({ id: schema.properties.id })
     .from(schema.properties)
-    .where(eq(schema.properties.slug, SLUG))
+    .where(eq(schema.properties.slug, laLupita.slug))
     .limit(1);
 
   if (existing) return;
 
-  const email = process.env.ADMIN_EMAIL ?? "duena@hostkit.local";
+  const email = process.env.ADMIN_EMAIL ?? laLupita.admin.email;
+  const password = process.env.ADMIN_PASSWORD ?? "hostkit-demo";
 
   const [admin] = await tx
     .insert(schema.users)
     .values({
       email,
-      name: "Anfitriona",
+      name: laLupita.admin.name,
       role: "admin",
       emailVerified: true,
     })
@@ -204,34 +120,37 @@ export async function seedData(tx: Db): Promise<void> {
         .limit(1)
     )[0].id;
 
+  await tx
+    .insert(schema.account)
+    .values({
+      userId: adminId,
+      providerId: "credential",
+      accountId: adminId,
+      password: await hashPassword(password),
+    })
+    .onConflictDoNothing();
+
   const [property] = await tx
     .insert(schema.properties)
     .values({
-      slug: SLUG,
-      name: "Casa Los Aromos",
-      address: "Los Aromos 120, Mar de las Pampas",
-      description:
-        "Una casa de campo entre pinos, a diez minutos de la playa. Pileta climatizada, galería con parrilla y silencio de verdad.",
-      wifiSsid: "Casa_Los_Aromos_5G",
-      wifiPassword: "Aromos2026",
-      checkinTime: "15:00",
-      checkoutTime: "11:00",
-      images: [
-        "/images/hero.avif",
-        "/images/frente-tarde.avif",
-        "/images/pileta-atardecer.avif",
-        "/images/living-tv.avif",
-        "/images/comedor.avif",
-        "/images/barra-cocina.avif",
-        "/images/dormitorio-mat.avif",
-        "/images/galeria-pileta.avif",
-      ],
-      rules: RULES,
+      slug: laLupita.slug,
+      name: laLupita.name,
+      address: laLupita.address,
+      addressUrl: laLupita.addressUrl,
+      timezone: laLupita.timezone,
+      description: laLupita.description,
+      wifiSsid: laLupita.wifiSsid,
+      wifiPassword: laLupita.wifiPassword,
+      checkinTime: laLupita.checkinTime,
+      checkoutTime: laLupita.checkoutTime,
+      videoUrl: laLupita.heroVideo,
+      images: [laLupita.heroPoster, ...laLupita.images],
+      rules: laLupita.rules,
     })
     .returning({ id: schema.properties.id });
 
   await tx.insert(schema.propertyAmenities).values(
-    AMENITIES.map((amenity, index) => ({
+    laLupita.amenities.map((amenity, index) => ({
       propertyId: property.id,
       ...amenity,
       sortOrder: index,
@@ -241,7 +160,7 @@ export async function seedData(tx: Db): Promise<void> {
   const insertedProducts = await tx
     .insert(schema.products)
     .values(
-      WINES.map((wine, index) => ({
+      laLupita.wines.map((wine, index) => ({
         sku: wine.sku,
         name: wine.name,
         category: "vinos",
@@ -258,22 +177,27 @@ export async function seedData(tx: Db): Promise<void> {
   );
 
   await tx.insert(schema.inventoryMovements).values(
-    WINES.filter((wine) => wine.stock > 0).map((wine) => ({
-      productId: productIds[wine.sku],
-      type: "RESTOCK" as const,
-      delta: wine.stock,
-      createdBy: adminId,
-      note: "Stock inicial",
-    })),
+    laLupita.wines
+      .filter((wine) => wine.stock > 0)
+      .map((wine) => ({
+        productId: productIds[wine.sku],
+        type: "RESTOCK" as const,
+        delta: wine.stock,
+        createdBy: adminId,
+        note: "Stock inicial",
+      })),
   );
 
   const [stay] = await tx
     .insert(schema.stays)
     .values({
       propertyId: property.id,
-      guestName: "Familia Pérez",
-      checkinDate: isoDate(-2),
-      checkoutDate: isoDate(2),
+      guestName: laLupita.stay.guestName,
+      checkinDate: isoDate(laLupita.stay.checkinOffsetDays, laLupita.timezone),
+      checkoutDate: isoDate(
+        laLupita.stay.checkoutOffsetDays,
+        laLupita.timezone,
+      ),
     })
     .returning({ id: schema.stays.id });
 

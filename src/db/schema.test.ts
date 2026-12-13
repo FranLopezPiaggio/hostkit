@@ -172,7 +172,7 @@ describe("demo seed", () => {
     };
 
     await expect(count("properties")).resolves.toBe(1);
-    await expect(count("property_amenities")).resolves.toBe(5);
+    await expect(count("property_amenities")).resolves.toBe(3);
     await expect(count("users")).resolves.toBe(1);
     await expect(count("products")).resolves.toBe(5);
     await expect(count("orders")).resolves.toBe(3);
