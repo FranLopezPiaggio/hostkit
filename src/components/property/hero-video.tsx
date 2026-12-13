@@ -101,6 +101,10 @@ export function HeroVideo({
           <h1 className="mt-3 max-w-xl font-display text-display-lg-mobile font-semibold leading-tight sm:text-display-lg">
             Bienvenidos a {name}
           </h1>
+          <div className="mt-2 flex items-center gap-1.5 text-label-sm text-white/75">
+            <MapPin className="size-3.5" aria-hidden="true" />
+            {address}
+          </div>
           <p className="mt-3 max-w-md text-body-lg text-white/85">
             Tu estadía, sin fricciones: la casa, los servicios y la cava en un
             solo lugar.
