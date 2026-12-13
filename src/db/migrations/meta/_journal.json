@@ -15,6 +15,13 @@
       "when": 1797115759255,
       "tag": "0001_inventory_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797131230020,
+      "tag": "0002_parched_microchip",
+      "breakpoints": true
     }
   ]
 }

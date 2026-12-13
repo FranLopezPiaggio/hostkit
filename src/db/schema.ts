@@ -50,6 +50,8 @@ export const properties = pgTable("properties", {
   wifiPassword: text("wifi_password").notNull(),
   checkinTime: text("checkin_time").notNull(),
   checkoutTime: text("checkout_time").notNull(),
+  videoUrl: text("video_url"),
+  addressUrl: text("address_url"),
   images: jsonb("images")
     .$type<string[]>()
     .notNull()
