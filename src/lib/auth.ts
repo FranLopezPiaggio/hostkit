@@ -8,6 +8,8 @@ import * as schema from "@/db/schema";
 import { UnauthorizedError } from "./errors";
 
 export const auth = betterAuth({
+  baseURL: process.env.BETTER_AUTH_URL,
+  secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(lazyDb, {
     provider: "pg",
     schema: {
